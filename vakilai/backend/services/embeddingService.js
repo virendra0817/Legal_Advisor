@@ -18,10 +18,10 @@ const EMBEDDING_DIMENSIONS = 384; // fixed for BAAI/bge-small-en-v1.5 — must m
 // OpenAI's batch embeddings endpoint does, but free-tier requests can be
 // rate-limited and slow calls with huge payloads are more likely to time
 // out or fail. We keep batching conservative for the same reasons as before.
-const MAX_INPUTS_PER_BATCH = 100;
-const MAX_TOKENS_PER_BATCH = 150000; // conservative estimate-based ceiling
+const MAX_INPUTS_PER_BATCH = 4;
+const MAX_TOKENS_PER_BATCH = 6000 ;
 
-// ─── Custom Error ─────────────────────────────────────────────────────────────
+// ─── Custom Error ─────────────────────────────────────────────────────────────s
 
 export class EmbeddingError extends Error {
   constructor(message, code, isRetryable = false) {

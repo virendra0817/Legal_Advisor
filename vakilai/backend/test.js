@@ -1,18 +1,26 @@
-import mongoose from "mongoose";
+import { Mistral } from "@mistralai/mistralai";
 import dotenv from "dotenv";
 
 dotenv.config();
 
-console.log(process.version);
-console.log(process.env.MONGO_URI);
+const client = new Mistral({
+  apiKey: process.env.MISTRAL_API_KEY,
+});
 
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => {
-    console.log("✅ Connected Successfully");
-    process.exit(0);
-  })
-  .catch((err) => {
-    console.log(err);
-    process.exit(1);
+try {
+  const response = await client.chat.complete({
+    model: "mistral-small-latest",
+    messages: [
+      {
+        role: "user",
+        content: "Hello"
+      }
+    ]
   });
+
+  console.log(response);
+} catch (err) {
+  console.error("Status:", err.status);
+  console.error("Message:", err.message);
+  console.error(err);
+}

@@ -105,6 +105,8 @@ EXPECTED ANSWER TYPE: ${slot.type}${slot.options ? ` (one of: ${slot.options.joi
 
 Your only job is to interpret the user's reply below AS AN ANSWER TO THIS SPECIFIC QUESTION. Do not answer the question yourself, do not provide legal advice, and do not evaluate whether the answer is "good" — just extract what they said.
 
+IMPORTANT: Even when the user's message is mostly about something else — asking an unrelated question, raising a new topic — check whether it still contains information that answers THIS question (e.g. they name their state while asking about consumer law for that state). If it does, set wasAnswered to true and extract that value. Only set wasAnswered to false when the reply truly contains nothing that answers this specific question.
+
 If their reply doesn't address this question at all (they asked something else, changed topic, or gave an unrelated response), set wasAnswered to false and wasSkipped to false — this signals the conversation should redirect back to the question rather than treating silence as an answer.`;
 };
 

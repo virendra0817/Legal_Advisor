@@ -1,4 +1,4 @@
-import Anthropic from "@anthropic-ai/sdk";
+import { Mistral } from "@mistralai/mistralai";
 import { retrieveContext, RetrievalError } from "./retrievalService.js";
 import { buildIntakeSummary, getMissingRequiredFacts } from "./intakeStateManager.js";
 import { getIntakeSchema } from "../config/legalIntakeSchemas.js";
@@ -6,8 +6,8 @@ import { getIntakeSchema } from "../config/legalIntakeSchemas.js";
 // ─── Configuration ────────────────────────────────────────────────────────────
 
 const MISTRAL_API_KEY = process.env.MISTRAL_API_KEY;
-const anthropic = new Anthropic({ apiKey: MISTRAL_API_KEY, maxRetries: 2, timeout: 60 * 1000 });
-const GUIDANCE_MODEL = process.env.MISTRAL_CHAT_MODEL || "mistral-small";
+const mistral = new Mistral({ apiKey: MISTRAL_API_KEY });
+const GUIDANCE_MODEL = process.env.MISTRAL_CHAT_MODEL || "mistral-small-latest";
 const GUIDANCE_MAX_TOKENS = 2048;
 
 // ─── Custom Error ─────────────────────────────────────────────────────────────
@@ -82,16 +82,20 @@ export const generateGuidance = async (session, options = {}) => {
 
   const systemPrompt = buildGuidanceSystemPrompt(intakeSummary, missingFacts, retrieval.chunks);
 
-  // ── 3. Call Claude ────────────────────────────────────────────────────────────
+  // ── 3. Call Mistral ────────────────────────────────────────────────────────────
+  // Mistral's SDK does NOT have a top-level `system` param the way the
+  // Anthropic SDK does — the system prompt goes in as the first entry in
+  // the `messages` array with role: "system", matching the pattern used
+  // in ragChatService.js.
 
   let response;
 
   try {
-    response = await anthropic.messages.create({
+    response = await mistral.chat.complete({
       model: GUIDANCE_MODEL,
-      max_tokens: GUIDANCE_MAX_TOKENS,
-      system: systemPrompt,
+      maxTokens: GUIDANCE_MAX_TOKENS,
       messages: [
+        { role: "system", content: systemPrompt },
         {
           role: "user",
           content:
@@ -100,11 +104,14 @@ export const generateGuidance = async (session, options = {}) => {
       ],
     });
   } catch (error) {
-    throw mapClaudeError(error);
+    throw mapMistralError(error);
   }
 
-  const textBlock = response.content.find((block) => block.type === "text");
-  const guidanceText = textBlock?.text || "";
+  // Mistral response shape:
+  // response.choices[0].message.content  — answer text
+  // response.usage.promptTokens          — input tokens
+  // response.usage.completionTokens      — output tokens
+  const guidanceText = response.choices?.[0]?.message?.content || "";
 
   const citations = extractCitations(guidanceText, retrieval.chunks);
 
@@ -116,8 +123,8 @@ export const generateGuidance = async (session, options = {}) => {
     missingFacts,
     wasPartialIntake: missingFacts.length > 0,
     usage: {
-      inputTokens: response.usage.input_tokens,
-      outputTokens: response.usage.output_tokens,
+      inputTokens: response.usage?.promptTokens ?? 0,
+      outputTokens: response.usage?.completionTokens ?? 0,
     },
   };
 };
@@ -125,7 +132,7 @@ export const generateGuidance = async (session, options = {}) => {
 // ─── Build the Retrieval Query from Intake Facts ───────────────────────────────
 // Converts the structured facts gathered during intake into a single dense
 // natural-language query optimised for semantic retrieval — this is NOT
-// the prompt shown to Claude, it's purely the search query used to find
+// the prompt shown to the model, it's purely the search query used to find
 // relevant chunks.
 
 const buildRetrievalQuery = (intakeSummary, categoryLabel) => {
@@ -221,16 +228,27 @@ const extractCitations = (text, chunks) => {
 
 // ─── Map Mistral SDK Errors ───────────────────────────────────────────────────────
 
-const mapClaudeError = (error) => {
-  const status = error?.status;
-  if (status === 429) return new GuidanceGeneratorError("Mistral API rate limit reached.", "RATE_LIMITED", true);
-  if (status === 529) return new GuidanceGeneratorError("Mistral API is temporarily overloaded.", "API_OVERLOADED", true);
-  if (status >= 500) return new GuidanceGeneratorError(`Mistral API server error: ${error.message}`, "API_SERVER_ERROR", true);
-  if (status === 400) return new GuidanceGeneratorError(`Invalid request to Mistral API: ${error.message}`, "INVALID_REQUEST", false);
+const mapMistralError = (error) => {
+  const status = error?.status ?? error?.httpStatus;
+
+  if (status === 429) {
+    return new GuidanceGeneratorError("Mistral API rate limit reached.", "RATE_LIMITED", true);
+  }
+  if (status === 529) {
+    return new GuidanceGeneratorError("Mistral API is temporarily overloaded.", "API_OVERLOADED", true);
+  }
+  if (status >= 500) {
+    return new GuidanceGeneratorError(`Mistral API server error: ${error.message}`, "API_SERVER_ERROR", true);
+  }
+  if (status === 400) {
+    return new GuidanceGeneratorError(`Invalid request to Mistral API: ${error.message}`, "INVALID_REQUEST", false);
+  }
   if (status === 401 || status === 403) {
     console.error("FATAL: Mistral API authentication failed. Check MISTRAL_API_KEY.");
     return new GuidanceGeneratorError("Mistral API authentication failed.", "AUTH_ERROR", false);
   }
-  if (!status) return new GuidanceGeneratorError(`Network error calling Mistral API: ${error.message}`, "NETWORK_ERROR", true);
+  if (!status) {
+    return new GuidanceGeneratorError(`Network error calling Mistral API: ${error.message}`, "NETWORK_ERROR", true);
+  }
   return new GuidanceGeneratorError(`Unexpected Mistral API error: ${error.message}`, "UNKNOWN_API_ERROR", true);
 };

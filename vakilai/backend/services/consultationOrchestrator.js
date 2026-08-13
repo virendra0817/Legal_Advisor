@@ -121,13 +121,16 @@ const handleGatheringInformation = async (session, userMessage, options = {}) =>
         throw wrapPhaseError(error, FactExtractorError);
       }
 
-      if (extraction.wasAnswered) {
-        session.setAnswer(slot.key, extraction.value, extraction.rawUserText, extraction.confidence);
-      } else if (extraction.wasSkipped) {
-        if (!session.skippedSlotKeys.includes(slot.key)) {
-          session.skippedSlotKeys.push(slot.key);
-        }
-      }
+      const hasUsableValue =
+  extraction.value !== null && extraction.value !== undefined && extraction.value !== "";
+
+if (extraction.wasAnswered && hasUsableValue) {
+  session.setAnswer(slot.key, extraction.value, extraction.rawUserText, extraction.confidence);
+} else if (extraction.wasSkipped) {
+  if (!session.skippedSlotKeys.includes(slot.key)) {
+    session.skippedSlotKeys.push(slot.key);
+  }s
+}
       // If neither answered nor skipped, the slot remains open — the
       // orchestrator will re-ask it below since getNextSlotToAsk() will
       // surface the same slot again until it's actually addressed.

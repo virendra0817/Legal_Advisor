@@ -132,8 +132,7 @@ export const analyzeDocument = async (documentId, userId, options = {}) => {
 
   if (validated.validationIssues.length > 0) {
     console.warn(
-      `Analysis validation issues for document ${documentId}:`,
-      validated.validationIssues
+      `Analysis validation reported ${validated.validationIssues.length} issue(s)`
     );
   }
 

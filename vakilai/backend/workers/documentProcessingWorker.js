@@ -1,3 +1,4 @@
+import { logError } from "../utils/safeLog.js";
 import Document from "../models/Document.js";
 import { readFile } from "../utils/fileStorage.js";
 import { processDocument, DocumentProcessingError } from "../services/documentProcessor.js";
@@ -35,7 +36,7 @@ export const startDocumentProcessingWorker = () => {
     runPollCycle().catch((error) => {
       // A failure in the poll cycle itself (e.g. DB connection drop)
       // should never crash the worker — log and let the next interval retry
-      console.error("Document processing worker poll cycle error:", error);
+      logError("Document processing worker poll cycle error:", error);
     });
   }, POLL_INTERVAL_MS);
 
@@ -164,9 +165,9 @@ const handleProcessingFailure = async (document, error) => {
   const errorCode = error instanceof DocumentProcessingError ? error.code : "UNKNOWN_ERROR";
   const errorMessage = error.message || "Unknown processing error.";
 
-  console.error(
-    `Failed to process document ${documentId}: [${errorCode}] ${errorMessage} ` +
-    `(attempt ${currentAttempts + 1}/${MAX_RETRY_ATTEMPTS + 1})`
+  logError(
+    `Document processing failed (attempt ${currentAttempts + 1}/${MAX_RETRY_ATTEMPTS + 1})`,
+    error
   );
 
   if (isRetryable && currentAttempts < MAX_RETRY_ATTEMPTS) {

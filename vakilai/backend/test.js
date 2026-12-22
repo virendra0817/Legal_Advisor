@@ -1,5 +1,6 @@
 import { Mistral } from "@mistralai/mistralai";
 import dotenv from "dotenv";
+import { logError } from "./utils/safeLog.js";
 
 dotenv.config();
 
@@ -18,9 +19,8 @@ try {
     ]
   });
 
-  console.log(response);
+  console.log("Mistral smoke test completed:", Boolean(response.choices?.length));
 } catch (err) {
-  console.error("Status:", err.status);
-  console.error("Message:", err.message);
-  console.error(err);
+  logError("Mistral smoke test failed", err);
+  process.exitCode = 1;
 }

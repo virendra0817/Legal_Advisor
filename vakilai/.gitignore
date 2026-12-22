@@ -5,8 +5,8 @@ node_modules/
 
 # Environment files — NEVER commit these
 .env
-.env.local
-.env.production
+.env.*
+!.env.example
 
 # Build outputs
 dist/
@@ -22,6 +22,9 @@ Thumbs.db
 
 # Uploads (contain user files)
 uploads/
+storage/
+*.pem
+*.key
 
 # IDE
 .vscode/

@@ -111,38 +111,9 @@ npm run dev
 
 ### Backend (`backend/.env`)
 
-```env
-# Server
-PORT=5000
-NODE_ENV=development
+Copy [`backend/.env.example`](backend/.env.example) to `backend/.env` and fill in the required credentials locally. Generate two distinct JWT signing secrets (for example, run `openssl rand -base64 64` twice). Do not commit or print environment values, API responses, or uploaded legal documents.
 
-# MongoDB
-MONGO_URI=mongodb://localhost:27017/vakilai
-
-# JWT (generate with: openssl rand -base64 64)
-ACCESS_TOKEN_SECRET=<64-char-random-string>
-REFRESH_TOKEN_SECRET=<different-64-char-random-string>
-
-# Claude (Anthropic)
-ANTHROPIC_API_KEY=sk-ant-...
-CLAUDE_ANALYSIS_MODEL=claude-sonnet-4-6
-CLAUDE_CHAT_MODEL=claude-sonnet-4-6
-
-# OpenAI (for embeddings only)
-OPENAI_API_KEY=sk-...
-EMBEDDING_MODEL=text-embedding-3-small
-
-# Pinecone
-PINECONE_API_KEY=pcsk_...
-PINECONE_INDEX_NAME=vakilai-legal-docs
-
-# File Storage
-STORAGE_PROVIDER=local
-STORAGE_ROOT=./uploads
-
-# CORS
-ALLOWED_ORIGINS=http://localhost:5173
-```
+If credentials may have appeared in old logs, replace the affected database password, provider API keys, and both signing secrets in the actual deployment. Changing this code does not invalidate existing credentials; revoke the old keys and invalidate existing sessions after coordinating the configuration update.
 
 ### Frontend (`frontend/.env`)
 
@@ -457,16 +428,18 @@ sudo systemctl start mongod  # or: brew services start mongodb-community
 
 **Pinecone dimension mismatch error**
 ```
-Your Pinecone index must have dimensions: 1536 (matches text-embedding-3-small output)
-Delete the index and recreate it with dimension=1536
+The current default BAAI/bge-small-en-v1.5 embedding model produces 384 dimensions.
+Configure a compatible index. Migrate existing vectors safely before retiring an old index.
 ```
 
-**Claude API 401 error**
+**Security regression tests (no service credentials needed)**
 ```bash
-# Check your key is set
-cat backend/.env | grep ANTHROPIC_API_KEY
-# Ensure it starts with sk-ant-
+cd backend
+npm run test:security
 ```
+
+**Mistral API 401 error**
+Verify in your provider dashboard that your API key is active, and update the deployment secret if needed. Do not print the key or the environment file.
 
 **Vite proxy not working (frontend can't reach /api)**
 ```bash

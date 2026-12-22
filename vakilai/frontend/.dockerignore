@@ -1,0 +1,17 @@
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+**/*.pem
+**/*.key
+node_modules/
+.git/
+uploads/
+**/uploads/
+storage/
+**/storage/
+*.log
+dist/
+coverage/

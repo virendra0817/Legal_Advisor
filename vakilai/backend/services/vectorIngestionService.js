@@ -1,3 +1,4 @@
+import { logWarning } from "../utils/safeLog.js";
 import Document from "../models/Document.js";
 import { chunkDocument } from "./chunkingService.js";
 import { generateEmbeddings, EmbeddingError } from "./embeddingService.js";
@@ -160,10 +161,7 @@ export const reingestDocument = async (documentId, userId) => {
     // upsert will still overwrite any chunk IDs that happen to match,
     // and leftover orphaned chunks from a shrunk document are a minor
     // data-quality issue, not a correctness-blocking one.
-    console.warn(
-      `Failed to clean up existing vectors for document ${documentId} before re-ingestion:`,
-      error.message
-    );
+    logWarning("Failed to clean up existing vectors before re-ingestion", error);
   }
 
   return ingestDocument(documentId, userId);

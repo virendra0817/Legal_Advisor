@@ -1,16 +1,8 @@
 import { Mistral } from "@mistralai/mistralai";
-import dotenv from "dotenv";
-
-dotenv.config();
 
 // ─── Configuration ─────────────────────────────────────────────────────────────
 
 const MISTRAL_API_KEY = process.env.MISTRAL_API_KEY;
-console.log("MISTRAL_API_KEY exists:", !!MISTRAL_API_KEY);
-
-if (MISTRAL_API_KEY) {
-  console.log("Prefix:", MISTRAL_API_KEY.slice(0, 8));
-}
 
 if (!MISTRAL_API_KEY) {
   console.error("FATAL: MISTRAL_API_KEY is not set in environment.");

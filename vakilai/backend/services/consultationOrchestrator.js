@@ -1,3 +1,4 @@
+import { logWarning } from "../utils/safeLog.js";
 import ConsultationSession from "../models/ConsultationSession.js";
 import { classifyIssue, IssueClassifierError } from "./issueClassifier.js";
 import {
@@ -272,7 +273,7 @@ Ask ONLY this one question. Do not ask multiple things at once. Do not provide a
     // Fall back to the raw default question rather than failing the turn —
     // a slightly less natural-sounding question is far better than the
     // consultation breaking entirely on a transient phrasing-call failure.
-    console.warn(`Failed to phrase follow-up question naturally, using fallback: ${error.message}`);
+    logWarning("Failed to phrase follow-up question, using fallback", error);
     return slot.question;
   }
 };

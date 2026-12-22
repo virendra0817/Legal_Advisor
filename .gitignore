@@ -1,0 +1,10 @@
+# Local secrets, private documents and dependencies
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+node_modules/
+uploads/
+storage/
+*.log

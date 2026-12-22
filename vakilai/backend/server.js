@@ -1,10 +1,11 @@
+import "dotenv/config";
 import express         from "express";
 import cors            from "cors";
 import cookieParser    from "cookie-parser";
 import helmet          from "helmet";
 import morgan          from "morgan";
 import rateLimit       from "express-rate-limit";
-import dotenv          from "dotenv";
+import { logError } from "./utils/safeLog.js";
 
 import connectDB       from "./config/db.js";
 import authRoutes      from "./routes/authRoutes.js";
@@ -17,13 +18,6 @@ import { startDocumentProcessingWorker } from "./workers/documentProcessingWorke
 
 // ─── Environment ──────────────────────────────────────────────────────────────
 
-const result = dotenv.config();
-
-console.log("dotenv result:", result);
-console.log("cwd:", process.cwd());
-console.log("MISTRAL_API_KEY:", process.env.MISTRAL_API_KEY);
-
-
 const PORT     = process.env.PORT     || 5000;
 const NODE_ENV = process.env.NODE_ENV || "development";
 
@@ -32,7 +26,7 @@ const REQUIRED_ENV = [
   "ACCESS_TOKEN_SECRET",
   "REFRESH_TOKEN_SECRET",
   "MISTRAL_API_KEY",
-  "GROQ_API_KEY",
+  "HF_API_KEY",
   "PINECONE_API_KEY",
 ];
 
@@ -102,16 +96,10 @@ app.use(cookieParser());                          // Parses req.cookies
 
 // ─── Request Logging ──────────────────────────────────────────────────────────
 
-if (NODE_ENV === "development") {
-  app.use(morgan("dev"));
-} else {
-  // Structured logs in production — easier to parse with log aggregators
-  app.use(
-    morgan("combined", {
-      skip: (req) => req.url === "/api/health", // Don't log health checks
-    })
-  );
-}
+// Never log URLs, query strings, referrers, headers or legal query content.
+app.use(morgan(":method :status :response-time ms", {
+  skip: (req) => req.path === "/api/health",
+}));
 
 // ─── Global Rate Limiter ──────────────────────────────────────────────────────
 // Broad safety net across all API routes — specific routes have tighter limits
@@ -226,19 +214,12 @@ app.use((err, req, res, next) => {
     });
   }
 
-  // Log unexpected errors but never leak stack traces to clients
-  console.error("Unhandled error:", {
-    message: err.message,
-    stack:   NODE_ENV === "development" ? err.stack : undefined,
-    url:     req.originalUrl,
-    method:  req.method,
-  });
+  // Unexpected errors may contain provider credentials or private user data.
+  logError("Unhandled request error", err);
 
   return res.status(err.statusCode || 500).json({
     success: false,
-    message: NODE_ENV === "development"
-      ? err.message
-      : "An unexpected error occurred. Please try again.",
+    message: "An unexpected error occurred. Please try again.",
     code: "INTERNAL_ERROR",
   });
 });
@@ -265,7 +246,7 @@ const startServer = async () => {
       `);
     });
   } catch (error) {
-    console.error("Failed to start server:", error);
+    logError("Failed to start server", error);
     process.exit(1);
   }
 };
@@ -285,7 +266,7 @@ process.on("SIGINT",  () => shutdown("SIGINT"));
 
 // Catch unhandled promise rejections — log and exit cleanly
 process.on("unhandledRejection", (reason) => {
-  console.error("Unhandled Promise Rejection:", reason);
+  logError("Unhandled Promise Rejection", reason);
   process.exit(1);
 });
 

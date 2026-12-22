@@ -1,14 +1,15 @@
+import { logError } from "../utils/safeLog.js";
 import mongoose from "mongoose";
 
 const connectDB = async () => {
   try {
-    const conn = await mongoose.connect(process.env.MONGO_URI, {
+    await mongoose.connect(process.env.MONGO_URI, {
       dbName: "vakilai",
     });
 
-    console.log(`MongoDB connected: ${conn.connection.host}`);
+    console.log("MongoDB connected");
   } catch (error) {
-    console.error(`MongoDB connection error: ${error.message}`);
+    logError("MongoDB connection failed", error);
     process.exit(1);
   }
 };

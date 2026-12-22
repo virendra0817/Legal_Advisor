@@ -1,3 +1,4 @@
+import { logError } from "../utils/safeLog.js";
 import crypto from "crypto";
 import User from "../models/User.js";
 import {
@@ -90,7 +91,7 @@ export const register = async (req, res) => {
       return sendError(res, 409, "An account with this email already exists.", "EMAIL_IN_USE");
     }
 
-    console.error("Register error:", error);
+    logError("Register error:", error);
     return sendError(res, 500, "Registration failed. Please try again.", "REGISTER_ERROR");
   }
 };
@@ -151,7 +152,7 @@ export const login = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Login error:", error);
+    logError("Login error:", error);
     return sendError(res, 500, "Login failed. Please try again.", "LOGIN_ERROR");
   }
 };
@@ -179,7 +180,7 @@ export const logout = async (req, res) => {
 
     return sendSuccess(res, 200, "Logged out successfully.");
   } catch (error) {
-    console.error("Logout error:", error);
+    logError("Logout error:", error);
     // Still clear the cookie even if DB update fails
     clearRefreshTokenCookie(res);
     return sendError(res, 500, "Logout encountered an error.", "LOGOUT_ERROR");
@@ -262,7 +263,7 @@ export const refreshToken = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Refresh token error:", error);
+    logError("Refresh token error:", error);
     clearRefreshTokenCookie(res);
     return sendError(res, 500, "Token refresh failed.", "REFRESH_ERROR");
   }
@@ -286,7 +287,7 @@ export const getMe = async (req, res) => {
 
     return sendSuccess(res, 200, "User profile fetched.", { user });
   } catch (error) {
-    console.error("GetMe error:", error);
+    logError("GetMe error:", error);
     return sendError(res, 500, "Failed to fetch user profile.", "GETME_ERROR");
   }
 };
@@ -345,7 +346,7 @@ export const changePassword = async (req, res) => {
 
     return sendSuccess(res, 200, "Password changed successfully. Please log in again.");
   } catch (error) {
-    console.error("Change password error:", error);
+    logError("Change password error:", error);
     return sendError(res, 500, "Password change failed.", "CHANGE_PASSWORD_ERROR");
   }
 };

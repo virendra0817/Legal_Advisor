@@ -134,8 +134,8 @@ export const AuthProvider = ({ children }) => {
   const logout = useCallback(async () => {
     try {
       await API.post("/auth/logout");
-    } catch (err) {
-      console.log(err);
+    } catch {
+      // Clear the local session even if the logout request fails.
     }
 
     accessToken = null;

@@ -49,8 +49,6 @@ const useConsultation = (chatId) => {
   message: text,
 });
 
-console.log(res.data);
-
 // Your backend wraps everything in sendSuccess()
 const payload = res.data.data || res.data;
 
@@ -66,7 +64,6 @@ if (!reply) {
   throw new Error("Backend did not return reply");
 }
 
-      console.log("Consultation response:", res.data);
       setPhase(newPhase);
       
       const assistantMsg = {

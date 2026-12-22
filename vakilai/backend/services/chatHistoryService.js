@@ -1,3 +1,4 @@
+import { logWarning } from "../utils/safeLog.js";
 import Chat from "../models/Chat.js";
 import Message from "../models/Message.js";
 import User from "../models/User.js";
@@ -138,7 +139,7 @@ const generateAutoTitle = async (firstUserMessage) => {
     // Title generation failing should never block a message from saving —
     // fall back to a truncated version of the message itself, which is
     // still more useful than the generic "New conversation" default.
-    console.warn(`Auto-title generation failed, using fallback: ${error.message}`);
+    logWarning("Auto-title generation failed, using fallback", error);
     return firstUserMessage.length > 60 ? `${firstUserMessage.slice(0, 57)}...` : firstUserMessage;
   }
 };

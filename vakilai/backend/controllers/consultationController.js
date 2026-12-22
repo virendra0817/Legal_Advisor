@@ -1,3 +1,4 @@
+import { logError } from "../utils/safeLog.js";
 import {
   processConsultationTurn,
   ConsultationError,
@@ -47,7 +48,6 @@ export const sendConsultationMessage = async (req, res) => {
     }
 
     const turnResult = await processConsultationTurn(chatId, userId, message.trim());
-    console.log("Consultation turn result:", turnResult);
     // ── Post-guidance follow-ups route to the standard RAG chat pipeline ───────
     // The structured intake state machine has nothing left to do once
     // guidance has been delivered — ongoing Q&A about that guidance is
@@ -81,7 +81,6 @@ export const sendConsultationMessage = async (req, res) => {
         missingFacts: turnResult.missingFacts,
       }),
     });
-    console.log(turnResult);
   } catch (error) {
     if (error instanceof ConsultationError || error instanceof RagChatError) {
       return sendError(
@@ -97,7 +96,7 @@ export const sendConsultationMessage = async (req, res) => {
       return sendError(res, 400, "Invalid chat ID.", "INVALID_ID");
     }
 
-    console.error("Consultation message error:", error);
+    logError("Consultation message error:", error);
     return sendError(res, 500, "Failed to process your message. Please try again.", "CONSULTATION_ERROR");
   }
 };
@@ -144,7 +143,7 @@ export const getConsultationState = async (req, res) => {
     if (error.name === "CastError") {
       return sendError(res, 400, "Invalid chat ID.", "INVALID_ID");
     }
-    console.error("Get consultation state error:", error);
+    logError("Get consultation state error:", error);
     return sendError(res, 500, "Failed to fetch consultation state.", "FETCH_ERROR");
   }
 };

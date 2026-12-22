@@ -1,3 +1,4 @@
+import { logError } from "./safeLog.js";
 import fs from "fs/promises";
 import path from "path";
 import crypto from "crypto";
@@ -19,7 +20,7 @@ export const ensureStorageReady = async () => {
     await fs.mkdir(STORAGE_ROOT, { recursive: true });
     console.log(`Storage directory ready: ${STORAGE_ROOT}`);
   } catch (error) {
-    console.error("Failed to create storage directory:", error);
+    logError("Failed to create storage directory:", error);
     throw error;
   }
 };

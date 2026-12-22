@@ -1,3 +1,4 @@
+import { logError } from "../utils/safeLog.js";
 import {
   createChat,
   saveMessage,
@@ -32,7 +33,7 @@ const handleServiceError = (res, error, fallbackMessage) => {
   if (error.name === "CastError") {
     return sendError(res, 400, "Invalid ID format.", "INVALID_ID");
   }
-  console.error(fallbackMessage, error);
+  logError(fallbackMessage, error);
   return sendError(res, 500, fallbackMessage, "INTERNAL_ERROR");
 };
 

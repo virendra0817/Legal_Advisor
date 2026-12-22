@@ -1,3 +1,4 @@
+import { logError } from "../utils/safeLog.js";
 import multer from "multer";
 import { fileTypeFromBuffer } from "file-type";
 
@@ -197,7 +198,7 @@ export const validateFileContent = async (req, res, next) => {
 
     next();
   } catch (error) {
-    console.error("File content validation error:", error);
+    logError("File content validation error:", error);
     return res.status(500).json({
       success: false,
       message: "Failed to validate file content.",

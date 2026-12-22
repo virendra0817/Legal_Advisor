@@ -1,3 +1,4 @@
+import { logError } from "../utils/safeLog.js";
 import {
   analyzeDocument,
   getLatestAnalysis,
@@ -77,7 +78,7 @@ export const analyseDocumentHandler = async (req, res) => {
       return sendError(res, 400, "Invalid document ID.", "INVALID_ID");
     }
 
-    console.error("Document analysis error:", error);
+    logError("Document analysis error:", error);
     return sendError(res, 500, "Document analysis failed. Please try again.", "ANALYSIS_ERROR");
   }
 };
@@ -104,7 +105,7 @@ export const getAnalysisHandler = async (req, res) => {
       return sendError(res, 400, "Invalid document ID.", "INVALID_ID");
     }
 
-    console.error("Get analysis error:", error);
+    logError("Get analysis error:", error);
     return sendError(res, 500, "Failed to fetch analysis.", "FETCH_ERROR");
   }
 };
@@ -148,7 +149,7 @@ export const reanalyseDocumentHandler = async (req, res) => {
       return sendError(res, 400, "Invalid document ID.", "INVALID_ID");
     }
 
-    console.error("Document re-analysis error:", error);
+    logError("Document re-analysis error:", error);
     return sendError(res, 500, "Re-analysis failed. Please try again.", "REANALYSIS_ERROR");
   }
 };

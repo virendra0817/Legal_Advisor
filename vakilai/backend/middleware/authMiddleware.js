@@ -1,3 +1,4 @@
+import { logError } from "../utils/safeLog.js";
 import { verifyAccessToken } from "../utils/generateTokens.js";
 import User from "../models/User.js";
 
@@ -79,7 +80,7 @@ export const protect = async (req, res, next) => {
 
     next();
   } catch (error) {
-    console.error("Auth middleware error:", error);
+    logError("Auth middleware error:", error);
     return res.status(500).json({
       success: false,
       message: "Internal server error during authentication.",
@@ -179,7 +180,7 @@ export const optionalAuth = async (req, res, next) => {
 
     next();
   } catch (error) {
-    console.error("Optional auth middleware error:", error);
+    logError("Optional auth middleware error:", error);
     req.user = null;
     next();
   }

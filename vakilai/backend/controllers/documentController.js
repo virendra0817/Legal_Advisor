@@ -1,3 +1,4 @@
+import { logError } from "../utils/safeLog.js";
 import Document from "../models/Document.js";
 import User from "../models/User.js";
 import {
@@ -151,7 +152,7 @@ export const uploadDocument = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Document upload error:", error);
+    logError("Document upload error:", error);
 
     // Clean up the orphaned file on disk if the DB write failed
     // after the file was already saved to storage
@@ -159,7 +160,7 @@ export const uploadDocument = async (req, res) => {
       try {
         await deleteFile(savedStorageKey, "local");
       } catch (cleanupError) {
-        console.error("Failed to clean up orphaned file:", cleanupError);
+        logError("Failed to clean up orphaned file:", cleanupError);
       }
     }
 
@@ -208,7 +209,7 @@ export const getDocuments = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Get documents error:", error);
+    logError("Get documents error:", error);
     return sendError(res, 500, "Failed to fetch documents.", "FETCH_ERROR");
   }
 };
@@ -237,7 +238,7 @@ export const getDocument = async (req, res) => {
     if (error.name === "CastError") {
       return sendError(res, 400, "Invalid document ID.", "INVALID_ID");
     }
-    console.error("Get document error:", error);
+    logError("Get document error:", error);
     return sendError(res, 500, "Failed to fetch document.", "FETCH_ERROR");
   }
 };
@@ -270,7 +271,7 @@ export const getDocumentStatus = async (req, res) => {
     if (error.name === "CastError") {
       return sendError(res, 400, "Invalid document ID.", "INVALID_ID");
     }
-    console.error("Get document status error:", error);
+    logError("Get document status error:", error);
     return sendError(res, 500, "Failed to fetch document status.", "FETCH_ERROR");
   }
 };
@@ -305,7 +306,7 @@ export const deleteDocument = async (req, res) => {
     if (error.name === "CastError") {
       return sendError(res, 400, "Invalid document ID.", "INVALID_ID");
     }
-    console.error("Delete document error:", error);
+    logError("Delete document error:", error);
     return sendError(res, 500, "Failed to delete document.", "DELETE_ERROR");
   }
 };
@@ -343,7 +344,7 @@ export const downloadDocument = async (req, res) => {
     if (error.code === "ENOENT") {
       return sendError(res, 404, "File no longer exists in storage.", "FILE_NOT_FOUND");
     }
-    console.error("Download document error:", error);
+    logError("Download document error:", error);
     return sendError(res, 500, "Failed to download document.", "DOWNLOAD_ERROR");
   }
 };
